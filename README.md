@@ -21,6 +21,6 @@ Butuh Android 7.0 atau lebih baru.
 
 ## Build sendiri
 ```
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
-APK ada di `app/build/outputs/apk/debug/app-debug.apk`.
+APK ada di `app/build/outputs/apk/release/app-release.apk`.

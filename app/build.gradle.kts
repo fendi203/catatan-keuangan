@@ -33,11 +33,11 @@ android {
     }
 
     buildTypes {
-        debug {
-            if (keystorePath != null) signingConfig = signingConfigs.getByName("stable")
-        }
         release {
+            // Versi rilis: jauh lebih cepat daripada debug.
             isMinifyEnabled = false
+            signingConfig = if (keystorePath != null) signingConfigs.getByName("stable")
+                            else signingConfigs.getByName("debug")
         }
     }
     compileOptions {

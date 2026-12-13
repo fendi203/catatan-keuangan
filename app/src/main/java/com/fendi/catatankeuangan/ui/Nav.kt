@@ -1,5 +1,8 @@
 package com.fendi.catatankeuangan.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,13 +13,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 
+private const val TRANSITION_MS = 150
+
 @Composable
 fun AppNav() {
     val nav = rememberNavController()
     // Satu ViewModel dipakai bersama oleh semua layar.
     val vm: FinanceViewModel = viewModel()
 
-    NavHost(navController = nav, startDestination = "home") {
+    // Animasi bawaan (fade 700 ms) terasa lambat; 150 ms cukup halus tapi cepat.
+    NavHost(
+        navController = nav,
+        startDestination = "home",
+        enterTransition = { fadeIn(tween(TRANSITION_MS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_MS)) },
+        popEnterTransition = { fadeIn(tween(TRANSITION_MS)) },
+        popExitTransition = { fadeOut(tween(TRANSITION_MS)) },
+    ) {
         composable("home") { entry ->
             HomeScreen(
                 vm = vm,

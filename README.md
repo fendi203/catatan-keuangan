@@ -11,11 +11,11 @@ Aplikasi Android sederhana untuk mencatat keuangan pribadi. Offline, tanpa login
 - Ekspor ke CSV (bisa dibuka di Excel / Google Sheets)
 
 ## Mengunduh APK
-1. Buka tab **Actions** di repo ini.
-2. Pilih build teratas yang bertanda ✅ hijau.
-3. Di bagian **Artifacts**, unduh **catatan-keuangan-apk** (berbentuk .zip).
-4. Ekstrak zip-nya, lalu kirim `app-debug.apk` ke HP Android.
-5. Buka file itu di HP. Jika muncul peringatan, izinkan "Instal dari sumber tidak dikenal".
+1. Buka halaman **Releases** repo ini dari HP: https://github.com/fendi203/catatan-keuangan/releases/latest
+2. Ketuk **catatan-keuangan.apk** untuk mengunduh.
+3. Buka file itu. Jika muncul peringatan, izinkan "Instal dari sumber tidak dikenal".
+
+Setiap perubahan kode otomatis menghasilkan rilis baru.
 
 Butuh Android 7.0 atau lebih baru.
 

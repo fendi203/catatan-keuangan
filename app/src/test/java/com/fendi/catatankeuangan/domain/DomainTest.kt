@@ -49,7 +49,11 @@ class DomainTest {
     }
 
     @Test fun csvEscape_plain() = assertEquals("Makan", csvEscape("Makan"))
-    @Test fun csvEscape_commaAndQuote() = assertEquals("\"a,\"\"b\"\"\"", csvEscape("a,\"b\""))
+    @Test fun csvEscape_semicolonAndQuote() = assertEquals("\"a;\"\"b\"\"\"", csvEscape("a;\"b\""))
+    @Test fun csvEscape_commaIsPlain() = assertEquals("nasi, ayam", csvEscape("nasi, ayam"))
+
+    @Test fun groupDigits_formats() = assertEquals("1.500.000", groupDigits("1500000"))
+    @Test fun groupDigits_capsBelowMax() = assertEquals("999.999.999.999", groupDigits("99999999999999"))
     @Test fun csvEscape_newline() = assertEquals("\"baris1\nbaris2\"", csvEscape("baris1\nbaris2"))
 
     @Test fun toCsv_headerAndRows() {
@@ -60,8 +64,8 @@ class DomainTest {
             )
         )
         val lines = csv.trimEnd().lines()
-        assertEquals("Tanggal,Jenis,Kategori,Nominal,Catatan", lines[0])
-        assertEquals("2026-12-05,Pengeluaran,Makan,50000,\"nasi, ayam\"", lines[1])
-        assertEquals("2026-12-01,Pemasukan,Gaji,1000000,", lines[2])
+        assertEquals("Tanggal;Jenis;Kategori;Nominal;Catatan", lines[0])
+        assertEquals("2026-12-05;Pengeluaran;Makan;50000;nasi, ayam", lines[1])
+        assertEquals("2026-12-01;Pemasukan;Gaji;1000000;", lines[2])
     }
 }

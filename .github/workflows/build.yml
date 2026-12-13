@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,10 +19,39 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare signing key (optional)
+        env:
+          KS: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$PW" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/app.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "Using stable signing key"
+          else
+            echo "No signing secrets: using a temporary debug key"
+          fi
+
       - name: Test & build
         run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk catatan-keuangan.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: catatan-keuangan-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: catatan-keuangan.apk
+
+      - name: Publish release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Catatan Keuangan 1.0.${{ github.run_number }}
+          body: Unduh **catatan-keuangan.apk** di bawah, lalu buka di HP Android untuk memasang.
+          files: catatan-keuangan.apk
+          make_latest: true

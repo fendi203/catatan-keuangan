@@ -23,9 +23,9 @@ fun parseNominal(input: String): Long? {
     return if (v in 1..MAX_NOMINAL) v else null
 }
 
-/** Format angka untuk kolom input saat diketik: "150000" -> "150.000". */
+/** Format angka untuk kolom input saat diketik: "150000" -> "150.000". Maksimal 12 digit (< 1 triliun). */
 fun groupDigits(input: String): String {
-    val digits = input.filter { it.isDigit() }.trimStart('0').take(13)
+    val digits = input.filter { it.isDigit() }.trimStart('0').take(12)
     if (digits.isEmpty()) return ""
     return digits.reversed().chunked(3).joinToString(".").reversed()
 }

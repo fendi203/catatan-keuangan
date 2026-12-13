@@ -10,9 +10,8 @@ private val dayHeader = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", ID_LOCA
 private val shortDate = DateTimeFormatter.ofPattern("d MMM yyyy", ID_LOCALE)
 private val monthFmt = DateTimeFormatter.ofPattern("MMMM yyyy", ID_LOCALE)
 
-fun dayHeader(epochDay: Long): String {
+fun dayHeader(epochDay: Long, today: LocalDate = LocalDate.now()): String {
     val d = LocalDate.ofEpochDay(epochDay)
-    val today = LocalDate.now()
     return when (d) {
         today -> "Hari ini"
         today.minusDays(1) -> "Kemarin"

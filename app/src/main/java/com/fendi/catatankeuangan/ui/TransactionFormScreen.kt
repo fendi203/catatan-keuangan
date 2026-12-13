@@ -73,7 +73,6 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
     val categories by vm.categories.collectAsStateWithLifecycle()
 
     var loaded by rememberSaveable { mutableStateOf(id == 0L) }
-    var existing by remember { mutableStateOf<Transaction?>(null) }
     var type by rememberSaveable { mutableStateOf(TxType.EXPENSE) }
     var amountText by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
@@ -81,15 +80,15 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var showDate by remember { mutableStateOf(false) }
-    var showAddCategory by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var showDate by rememberSaveable { mutableStateOf(false) }
+    var showAddCategory by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
     var categoryToDelete by remember { mutableStateOf<Category?>(null) }
 
     LaunchedEffect(id) {
         if (id != 0L) {
             val tx = vm.getTransaction(id)
-            existing = tx
             if (tx != null && !loaded) {
                 type = tx.type
                 amountText = groupDigits(tx.amount.toString())
@@ -105,14 +104,16 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
     val accent = if (type == TxType.INCOME) IncomeGreen else ExpenseRed
 
     fun save() {
+        if (saving) return
         val amount = parseNominal(amountText)
         when {
             amount == null -> error = "Isi nominal dengan angka lebih dari 0"
             category.isBlank() -> error = "Pilih kategori"
             else -> {
+                saving = true
                 vm.save(
                     Transaction(
-                        id = existing?.id ?: 0L,
+                        id = id,
                         type = type,
                         amount = amount,
                         category = category,
@@ -133,7 +134,7 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
                     IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali") }
                 },
                 actions = {
-                    if (existing != null) {
+                    if (id != 0L) {
                         IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Hapus") }
                     }
                 },
@@ -229,7 +230,7 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
             }
 
             Spacer(Modifier.height(24.dp))
-            Button(onClick = { save() }, enabled = loaded, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Button(onClick = { save() }, enabled = loaded && !saving, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text("Simpan", fontSize = 16.sp)
             }
         }
@@ -250,7 +251,7 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
     }
 
     if (showAddCategory) {
-        var name by remember { mutableStateOf("") }
+        var name by rememberSaveable { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddCategory = false },
             title = { Text("Kategori ${type.label} baru") },
@@ -290,7 +291,7 @@ fun TransactionFormScreen(vm: FinanceViewModel, id: Long, onDone: () -> Unit) {
             title = { Text("Hapus transaksi ini?") },
             confirmButton = {
                 TextButton(onClick = {
-                    existing?.let { vm.delete(it) }
+                    vm.delete(id)
                     confirmDelete = false
                     onDone()
                 }) { Text("Hapus") }

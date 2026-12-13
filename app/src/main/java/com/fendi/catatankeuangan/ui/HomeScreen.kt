@@ -34,6 +34,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -52,6 +56,7 @@ import com.fendi.catatankeuangan.export.shareCsv
 import com.fendi.catatankeuangan.ui.theme.ExpenseRed
 import com.fendi.catatankeuangan.ui.theme.IncomeGreen
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.YearMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,9 +66,13 @@ fun HomeScreen(vm: FinanceViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // Diperbarui setiap aplikasi dibuka lagi, agar "Bulan ini" & "Hari ini" tidak basi lewat tengah malam.
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { today = LocalDate.now() }
+
     val total = remember(all) { summarize(all) }
-    val thisMonth = remember(all) {
-        val ym = YearMonth.now()
+    val thisMonth = remember(all, today) {
+        val ym = YearMonth.from(today)
         val start = ym.atDay(1).toEpochDay()
         val end = ym.atEndOfMonth().toEpochDay()
         summarize(all.filter { it.dateEpochDay in start..end })
@@ -82,7 +91,11 @@ fun HomeScreen(vm: FinanceViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, 
                             if (list.isEmpty()) {
                                 Toast.makeText(context, "Belum ada transaksi untuk diekspor", Toast.LENGTH_SHORT).show()
                             } else {
-                                shareCsv(context, list)
+                                try {
+                                    shareCsv(context, list)
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Gagal mengekspor: ${e.message}", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }) { Icon(Icons.Default.Share, "Ekspor CSV") }
@@ -126,7 +139,7 @@ fun HomeScreen(vm: FinanceViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, 
                         Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(dayHeader(day), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(dayHeader(day, today), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(formatRupiah(dayNet), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

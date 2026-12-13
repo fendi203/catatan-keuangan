@@ -26,8 +26,8 @@ interface FinanceDao {
     @Upsert
     suspend fun upsert(tx: Transaction)
 
-    @Delete
-    suspend fun delete(tx: Transaction)
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun deleteById(id: Long)
 
     @Query("SELECT * FROM categories ORDER BY type, name COLLATE NOCASE")
     fun observeCategories(): Flow<List<Category>>

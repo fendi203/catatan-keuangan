@@ -32,6 +32,10 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
         .flatMapLatest { ym -> dao.observeRange(ym.atDay(1).toEpochDay(), ym.atEndOfMonth().toEpochDay()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    fun resetReportMonth() {
+        reportMonth.value = YearMonth.now()
+    }
+
     fun shiftReportMonth(months: Long) {
         reportMonth.value = reportMonth.value.plusMonths(months)
     }
@@ -42,7 +46,7 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
 
     fun save(tx: Transaction) = viewModelScope.launch { dao.upsert(tx) }
 
-    fun delete(tx: Transaction) = viewModelScope.launch { dao.delete(tx) }
+    fun delete(id: Long) = viewModelScope.launch { dao.deleteById(id) }
 
     fun addCategory(name: String, type: TxType) = viewModelScope.launch {
         val clean = name.trim()
